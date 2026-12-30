@@ -19,6 +19,7 @@ local targetOwner = nil
 local mobs, mobStamp = {}, 0           -- guid -> {name, perc}, mobs you tank
 local test, debugOn = false, false
 local seen = 0
+local sent, received = 0, 0
 
 local function Print(msg)
   DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99ThreatPleb:|r " .. msg)
@@ -72,6 +73,7 @@ local function Request()
   elseif GetNumPartyMembers() > 0 then channel = "PARTY" end
   if not channel or not UnitAffectingCombat("player") then return end
   if not UnitExists("target") or UnitIsPlayer("target") then return end
+  sent = sent + 1
   SendAddonMessage("TWT_UDTSv4_TM", "limit=10", channel)
 end
 
@@ -201,6 +203,7 @@ driver:SetScript("OnEvent", function()
   local msg = arg2
   if not msg then return end
   if string.find(msg, "TWTv4=", 1, true) or string.find(msg, "TMTv1=", 1, true) then
+    received = received + 1
     if debugOn then Print(msg) end
     ParsePacket(msg)
   end
@@ -239,6 +242,9 @@ SlashCmdList["OCTOTHREAT"] = function(cmd)
     Print("debug " .. (debugOn and "on" or "off"))
   else
     Print("SuperWoW: " .. (SUPERWOW_VERSION and tostring(SUPERWOW_VERSION) or "NOT FOUND (target only)"))
+    local group = GetNumRaidMembers() > 0 and "raid" or (GetNumPartyMembers() > 0 and "party" or "NONE (no percentages solo)")
+    Print("group: " .. group .. ", plates found: " .. seen)
+    Print("threat requests sent: " .. sent .. ", server replies: " .. received)
     Print("/ot test - preview colors, /ot debug - show server packets")
   end
 end

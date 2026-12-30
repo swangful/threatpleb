@@ -19,7 +19,7 @@ Early version (0.1): tested against a simulated game, not yet in the real client
 
 ## Commands
 
-- `/ot` shows whether SuperWoW is detected
+- `/ot` shows SuperWoW, group, plate and server reply status
 - `/ot test` toggles a color preview
 - `/ot debug` prints server threat packets
 
